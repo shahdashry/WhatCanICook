@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="اكتشف وصفات مصرية على قد المكونات الموجودة عندك في البيت.">
+  <title>أطبخ إيه النهارده؟ | What Can I Cook?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container">
+      <a class="brand" href="#home" aria-label="What Can I Cook home">
+        <span class="brand-icon">🍲</span>
+        <span><strong>What Can I Cook?</strong><small>أطبخ إيه النهارده؟</small></span>
+      </a>
+      <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="#home">الرئيسية</a><a href="#search">اكتشف الوصفات</a>
+        <a href="#categories">التصنيفات</a><a href="#favorites">المفضلة <span id="favCount">0</span></a>
+        <a href="#about">من نحن</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-overlay"></div>
+      <div class="container hero-content">
+        <span class="eyebrow">أفكار لذيذة من مطبخك المصري</span>
+        <h1>مش عارف تطبخ<br><em>إيه النهارده؟</em></h1>
+        <p>اكتب المكونات الموجودة عندك واكتشف وصفات مصرية لذيذة تقدر تعملها في البيت.</p>
+        <a class="btn btn-primary" href="#search">يلا نختار أكلة <span>←</span></a>
+        <div class="hero-note"><span>✦</span> وصفات على قد مكوناتك، من غير حيرة</div>
+      </div>
+      <div class="hero-stamp">من مطبخنا<br><b>على سفرتك</b></div>
+    </section>
+
+    <section class="search-section section-pad" id="search">
+      <div class="container">
+        <div class="section-heading centered">
+          <span class="eyebrow">ابدأ من الموجود عندك</span>
+          <h2>إيه المكونات اللي عندك؟</h2>
+          <p>ضيف المكونات، وإحنا هنرشحلك وصفات تقدر تعملها.</p>
+        </div>
+        <div class="search-panel">
+          <label for="ingredientInput">مكونات مطبخك</label>
+          <div class="ingredient-entry">
+            <input id="ingredientInput" type="text" placeholder="مثلاً: فراخ، رز، طماطم، بصل" autocomplete="off">
+            <button id="addIngredient" class="btn btn-dark" type="button">＋ إضافة</button>
+          </div>
+          <div class="chips" id="ingredientChips"><span class="chips-empty">لسه مضفتيش مكونات</span></div>
+          <div class="search-controls">
+            <div class="filter-wrap">
+              <label for="categoryFilter">التصنيف (اختياري)</label>
+              <select id="categoryFilter">
+                <option value="all">كل التصنيفات</option>
+                <option value="Breakfast">فطار</option><option value="Rice & Pasta">أرز ومكرونة</option>
+                <option value="Meat & Chicken">لحوم وفراخ</option><option value="Seafood">أسماك ومأكولات بحرية</option>
+                <option value="Vegetables">خضار وأكلات بيتية</option><option value="Mahshi">محاشي</option>
+                <option value="Soups">شوربات</option><option value="Regional">أكلات إقليمية</option>
+                <option value="Desserts">حلويات</option><option value="Bread & Bakery">مخبوزات</option>
+                <option value="Drinks & Seasonal">مشروبات وموسميات</option>
+              </select>
+            </div>
+            <button id="searchButton" class="btn btn-primary search-submit">اعرض الوصفات المناسبة <span>⌕</span></button>
+          </div>
+          <p class="helper-text">💡 تقدري تكتبي أكتر من مكون مفصولين بفاصلة، بالعربي أو بالإنجليزي.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="results-section section-pad" id="resultsSection">
+      <div class="container">
+        <div class="results-top">
+          <div><span class="eyebrow">اختيارات على ذوقك</span><h2 id="resultsTitle">وصفات مناسبة لمكوناتك</h2></div>
+          <span class="results-count" id="resultsCount"></span>
+        </div>
+        <div id="resultsMessage" class="message-box" aria-live="polite">ضيفي المكونات واضغطي على «اعرض الوصفات المناسبة» عشان نبدأ.</div>
+        <div id="strongResults" class="recipe-grid"></div>
+        <div id="nearSection" class="near-section hidden">
+          <div class="results-top near-heading"><div><span class="eyebrow">ممكن تكمّليها بمكونات بسيطة</span><h3>وصفات قريبة من مكوناتك</h3></div></div>
+          <div id="nearResults" class="recipe-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="categories-section section-pad" id="categories">
+      <div class="container">
+        <div class="section-heading"><span class="eyebrow">لفّي في مطبخنا</span><h2>اختاري على مزاجك</h2><p>من الفطار للحلو، هتلاقي أفكار كتير.</p></div>
+        <div class="category-grid">
+          <button class="category-card" data-category="Breakfast"><span>🍳</span><b>فطار</b><small>بداية حلوة لليوم</small></button>
+          <button class="category-card" data-category="Rice & Pasta"><span>🍚</span><b>أرز ومكرونة</b><small>أكلات تشبع وتفرّح</small></button>
+          <button class="category-card" data-category="Meat & Chicken"><span>🍗</span><b>لحوم وفراخ</b><small>أطباق رئيسية</small></button>
+          <button class="category-card" data-category="Seafood"><span>🐟</span><b>أكلات بحرية</b><small>طعم البحر</small></button>
+          <button class="category-card" data-category="Vegetables"><span>🥘</span><b>أكلات بيتية</b><small>طبيخ بطعم البيت</small></button>
+          <button class="category-card" data-category="Mahshi"><span>🍃</span><b>محاشي</b><small>على الأصول</small></button>
+          <button class="category-card" data-category="Soups"><span>🥣</span><b>شوربات</b><small>دافية وخفيفة</small></button>
+          <button class="category-card" data-category="Regional"><span>🧆</span><b>أكلات إقليمية</b><small>من كل حتة في مصر</small></button>
+          <button class="category-card" data-category="Desserts"><span>🍮</span><b>حلويات</b><small>حاجة حلوة</small></button>
+          <button class="category-card" data-category="Bread & Bakery"><span>🥖</span><b>مخبوزات</b><small>ريحة الفرن</small></button>
+          <button class="category-card" data-category="Drinks & Seasonal"><span>🥤</span><b>مشروبات وموسميات</b><small>لكل وقت طعمه</small></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="favorites-section section-pad" id="favorites">
+      <div class="container">
+        <div class="results-top"><div><span class="eyebrow">حاجات بتحبيها</span><h2>وصفاتك المفضلة</h2></div><span class="results-count" id="favoritesCount"></span></div>
+        <div id="favoritesGrid" class="recipe-grid"></div>
+        <div id="favoritesEmpty" class="message-box">لسه مفيش وصفات في المفضلة. احفظي الوصفات اللي عجبتك وهتلاقيها هنا.</div>
+      </div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="container about-content"><div class="about-mark">✳</div><div><span class="eyebrow">حكاية الموقع</span><h2>الأكل الحلو يبدأ من الموجود</h2><p>«أطبخ إيه النهارده؟» بيساعدك تكتشفي وصفات من المطبخ المصري حسب المكونات المتاحة عندك. هدفنا نقلل الحيرة ونقرّب وصفات البيت ليكي.</p></div></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner"><a class="brand footer-brand" href="#home"><span class="brand-icon">🍲</span><span><strong>What Can I Cook?</strong><small>أطبخ إيه النهارده؟</small></span></a><p>أفكار مصرية لذيذة، من مطبخك لسفرتك.</p><div class="footer-links"><a href="#home">الرئيسية</a><a href="#categories">التصنيفات</a><a href="#favorites">المفضلة</a></div><small>© 2026 What Can I Cook? جميع الحقوق محفوظة.</small></div>
+  </footer>
+
+  <div class="modal-backdrop hidden" id="recipeModal" role="dialog" aria-modal="true" aria-label="تفاصيل الوصفة">
+    <div class="recipe-modal"><button class="modal-close" id="modalClose" aria-label="إغلاق">×</button><div id="modalContent"></div></div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="recipePhotoCatalog.js"></script>
+  <script src="ingredientMatcher.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

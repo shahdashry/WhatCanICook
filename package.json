@@ -1,0 +1,21 @@
+{
+  "name": "what-can-i-cook",
+  "version": "1.0.0",
+  "description": "Egyptian recipe finder with ingredient matching",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mongoose": "^8.9.5",
+    "openai": "^7.69.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  }
+}
