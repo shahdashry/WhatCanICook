@@ -136,14 +136,16 @@ function integrateRecipeResults(recipes, searchIngredients) {
       ...window.IngredientMatcher.matchRecipeIngredients(recipe.ingredients, searchIngredients)
     }))
     .filter(recipe => recipe.requiredCount > 0 && recipe.matchedCount > 0 && hasArabicDisplayedName(recipe));
+  // Exact: the user has everything the recipe needs. Near: only one or two ingredients are missing.
   const exact = matched.filter(recipe => recipe.matchedCount === recipe.requiredCount);
-  const near = matched.filter(recipe => recipe.matchedCount < recipe.requiredCount)
+  const near = matched.filter(recipe => window.IngredientMatcher.isNearMatch(recipe))
     .map(recipe => ({ ...recipe, nearMatch: true }));
   currentResults = mergeRecipeResults(currentResults, exact);
   nearResultsData = mergeRecipeResults(nearResultsData, near)
     .filter(recipe => !currentResults.some(exactRecipe => recipeTitleKeys(exactRecipe).some(key => recipeTitleKeys(recipe).includes(key))));
-  currentResults.sort((a, b) => b.matchedCount - a.matchedCount || b.percentage - a.percentage);
-  nearResultsData.sort((a, b) => b.matchedCount - a.matchedCount || b.percentage - a.percentage ||
+  // Recipes that use more of the typed ingredients come first.
+  currentResults.sort((a, b) => (b.usedCount || 0) - (a.usedCount || 0) || b.percentage - a.percentage || b.matchedCount - a.matchedCount);
+  nearResultsData.sort((a, b) => (b.usedCount || 0) - (a.usedCount || 0) || b.percentage - a.percentage ||
     String(a.category || "").localeCompare(String(b.category || "")));
 }
 
@@ -164,10 +166,12 @@ function buildLocalRecipeIdeas(searchIngredients) {
   const existingTitles = new Set([...currentResults, ...nearResultsData].flatMap(recipe => recipeTitleKeys(recipe)));
   return templates.flatMap(template => {
     const ingredients = template.components.map(nameAr => ({ nameAr, required: true }));
-    if (!window.IngredientMatcher.matchRecipeIngredients(ingredients, searchIngredients).isMatch) return [];
+    // Suggest an idea only when the user lacks one or two of its ingredients.
+    const ideaMatch = window.IngredientMatcher.matchRecipeIngredients(ingredients, searchIngredients);
+    if (!ideaMatch.isNear) return [];
     const titleKey = normalizeRecipeTitle(template.nameAr);
     if (existingTitles.has(titleKey)) return [];
-    const available = ingredients.filter(item => window.IngredientMatcher.matchRecipeIngredients(searchIngredients, [item.nameAr]).matchedCount > 0);
+    const available = ingredients.filter(item => ideaMatch.matchedIngredients.includes(item.nameAr));
     const missing = ingredients.filter(item => !available.includes(item));
     return [{
       _id: `idea-${template.id}`,

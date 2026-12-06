@@ -2,7 +2,7 @@ const express = require("express");
 
 const router = express.Router();
 const { hasArabicName, filterRecipes } = require("./cuisineFilter");
-const { canonicalKey, matchRecipeIngredients, prepareSearchTerms } = require("../public/ingredientMatcher");
+const { canonicalKey, matchRecipeIngredients, prepareSearchTerms, isNearMatch } = require("../public/ingredientMatcher");
 const API_BASE = "https://www.themealdb.com/api/json/v1/1";
 const MAX_CANDIDATES = 40;
 const CONCURRENCY = 3;
@@ -230,7 +230,7 @@ router.post("/search", async (req, res) => {
       .sort((a, b) => b.matchedCount - a.matchedCount || b.percentage - a.percentage || a.nameEn.localeCompare(b.nameEn));
     const filtered = filterRecipes(qualifiedCandidates, hasArabicName);
     const strongMatches = filtered.recipes.filter(recipe => recipe.matchedCount === recipe.requiredCount);
-    const nearMatches = filtered.recipes.filter(recipe => recipe.matchedCount > 0 && recipe.matchedCount < recipe.requiredCount);
+    const nearMatches = filtered.recipes.filter(recipe => isNearMatch(recipe));
 
     return res.json({ source: "mealdb", total: strongMatches.length, strongMatches, nearMatches,
       recipes: [...strongMatches, ...nearMatches],
