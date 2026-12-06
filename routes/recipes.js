@@ -69,16 +69,22 @@ const recipes = await Recipe.find(filter).lean();
       ...getMatch(recipe, available)
     })).filter(recipe => recipe.requiredCount > 0 && recipe.matchedCount > 0);
 
-    const strongMatches = results.filter(recipe => recipe.matchedCount === recipe.requiredCount);
-    const nearMatches = results.filter(recipe => recipe.matchedCount < recipe.requiredCount);
+    // Strong: you already have everything the recipe needs.
+    // Near: you are missing only one or two ingredients.
+    const strongMatches = results.filter(recipe => recipe.isMatch);
+    const nearMatches = results.filter(recipe => recipe.isNear);
 
-    // Sort by the number of matching ingredients.
+    // Prefer recipes that use more of what the user typed, then fewer missing ingredients.
     const sortMatches = (a, b) => {
-      if (b.matchedCount !== a.matchedCount) {
-        return b.matchedCount - a.matchedCount;
+      if (b.usedCount !== a.usedCount) {
+        return b.usedCount - a.usedCount;
       }
 
-      return b.percentage - a.percentage;
+      if (b.percentage !== a.percentage) {
+        return b.percentage - a.percentage;
+      }
+
+      return b.matchedCount - a.matchedCount;
     };
     strongMatches.sort(sortMatches);
     nearMatches.sort(sortMatches);
@@ -86,7 +92,8 @@ const recipes = await Recipe.find(filter).lean();
     res.json({
       total: strongMatches.length,
       strongMatches,
-      nearMatches,
+      // Keep only the closest suggestions so the list stays readable.
+      nearMatches: nearMatches.slice(0, 20),
       nameFilterStats: nameFiltered.nameFilterStats
     });
 

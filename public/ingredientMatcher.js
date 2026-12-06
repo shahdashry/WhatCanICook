@@ -84,31 +84,91 @@
     return terms;
   }
 
+  // Basics we assume every kitchen has, so users don't have to type them
+  // (salt, black pepper, water and cooking oil appear in almost every recipe).
+  const PANTRY_STAPLES = new Set([
+    "ملح", "salt",
+    "فلفل أسود", "black pepper",
+    "ماء", "مياه", "water",
+    "زيت", "زيت نباتي", "oil", "vegetable oil"
+  ].map(normalize));
+
+  // A recipe is a "near match" when you lack at most this many of its ingredients
+  // (most recipes need 4-5 ingredients beyond the pantry basics).
+  const NEAR_MATCH_MAX_MISSING = 3;
+
+  function primaryNames(item) {
+    if (typeof item === "string" || typeof item === "number") return [String(item)];
+    if (!item || typeof item !== "object") return [];
+    return [item.nameAr, item.nameEn, item.name].filter(value => typeof value === "string" && value.trim());
+  }
+
+  function isPantryStaple(item) {
+    const names = primaryNames(item);
+    return names.length > 0 && names.some(name => PANTRY_STAPLES.has(normalize(name)));
+  }
+
+  function isOptionalIngredient(item) {
+    return !!item && typeof item === "object" && item.required === false;
+  }
+
+  function displayName(item) {
+    return primaryNames(item)[0] || "";
+  }
+
+  function itemMatchesTerm(item, term) {
+    const names = ingredientNames(item);
+    const itemText = normalize(names.join(" "));
+    const key = ALIAS_TO_KEY.get(term.normalized);
+    if (key === "fish" && ["herring", "رنجه", "فسيخ", "fesikh"].some(value => phraseOccurs(itemText, value))) return false;
+    return names.some(name => matchesIngredientName(name, term.input));
+  }
+
+  // Recipe-centric matching: "can I cook this with what I have?"
+  //  - requiredCount      = ingredients the recipe really needs (no pantry staples, no optional ones)
+  //  - matchedIngredients = needed ingredients the user HAS
+  //  - missingIngredients = needed ingredients the user LACKS
+  //  - isMatch            = nothing is missing
+  //  - usedCount          = how many of the user's typed ingredients the recipe actually uses
   function matchRecipeIngredients(actualIngredients, requestedIngredients) {
     const terms = prepareSearchTerms(requestedIngredients);
-    const actual = Array.isArray(actualIngredients) ? actualIngredients : [];
-    const matched = terms.filter(term => actual.some(item => {
-      const names = ingredientNames(item);
-      const itemText = normalize(names.join(" "));
-      const key = ALIAS_TO_KEY.get(term.normalized);
-      if (key === "fish" && ["herring", "رنجه", "فسيخ", "fesikh"].some(value => phraseOccurs(itemText, value))) return false;
-      return names.some(name => matchesIngredientName(name, term.input));
-    }));
-    const matchedKeys = new Set(matched.map(term => term.key));
-    const missing = terms.filter(term => !matchedKeys.has(term.key));
-    return {
-      matchedIngredients: matched.map(term => term.input),
+    const needed = (Array.isArray(actualIngredients) ? actualIngredients : [])
+      .filter(item => ingredientNames(item).length > 0 && !isOptionalIngredient(item) && !isPantryStaple(item));
+    const matched = [];
+    const missing = [];
+    const usedKeys = new Set();
+    for (const item of needed) {
+      const hits = terms.filter(term => itemMatchesTerm(item, term));
+      if (hits.length) {
+        matched.push(item);
+        hits.forEach(term => usedKeys.add(term.key));
+      } else {
+        missing.push(item);
+      }
+    }
+    const result = {
+      matchedIngredients: matched.map(displayName),
       matchedCount: matched.length,
-      requiredCount: terms.length,
-      missingIngredients: missing.map(term => term.input),
-      percentage: terms.length ? Math.round((matched.length / terms.length) * 100) : 0,
-      isMatch: terms.length > 0 && matched.length === terms.length
+      requiredCount: needed.length,
+      missingIngredients: missing.map(displayName),
+      percentage: needed.length ? Math.round((matched.length / needed.length) * 100) : 0,
+      usedCount: usedKeys.size,
+      requestedCount: terms.length,
+      isMatch: needed.length > 0 && missing.length === 0
     };
+    result.isNear = isNearMatch(result);
+    return result;
+  }
+
+  function isNearMatch(match) {
+    if (!match || !(match.requiredCount > 0) || !(match.matchedCount > 0)) return false;
+    const missingCount = match.requiredCount - match.matchedCount;
+    return missingCount > 0 && missingCount <= NEAR_MATCH_MAX_MISSING;
   }
 
   function variantsFor(value) {
     return aliasesFor(value);
   }
 
-  return { normalize, canonicalKey, aliasesFor, variantsFor, ingredientNames, matchesIngredientName, prepareSearchTerms, matchRecipeIngredients };
+  return { normalize, canonicalKey, aliasesFor, variantsFor, ingredientNames, matchesIngredientName, prepareSearchTerms, matchRecipeIngredients, isNearMatch, isPantryStaple };
 });

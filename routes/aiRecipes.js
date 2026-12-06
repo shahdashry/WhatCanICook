@@ -113,7 +113,7 @@ function buildPrompt(ingredients, primaryProtein, category) {
     : `No category was selected (the user chose all categories). Do not force one category. Choose suitable categories freely from: ${RECIPE_CATEGORIES.join(", ")}.`;
 
   const ingredientRule = ingredients.length
-    ? `Use these ingredients supplied by the user: ${ingredients.join(", ")}.`
+    ? `Use these ingredients supplied by the user: ${ingredients.join(", ")}. The user has NO other ingredients: every recipe must be cookable using ONLY these ingredients plus basic pantry items (salt, black pepper, water, and cooking oil). Do not add any other ingredient, not even common ones such as onion, garlic, tomato, flour, butter, milk, cream or spices, unless it is in the user's list.`
     : "The user did not provide specific ingredients. Choose common, practical ingredients appropriate to the selected category and do not claim any ingredients were supplied by the user.";
 
   return `You are a helpful recipe assistant. Create ${RECIPE_COUNT} varied, practical recipes from any cuisine that fit the requested category and ingredients. Do not restrict or reject recipes based on country or cuisine of origin. Write each displayed recipe name in Arabic, even when the dish comes from another cuisine.

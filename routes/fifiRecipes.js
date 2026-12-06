@@ -2,7 +2,7 @@ const express = require("express");
 
 const router = express.Router();
 const { hasArabicName, filterRecipes } = require("./cuisineFilter");
-const { normalize, variantsFor, matchesIngredientName, matchRecipeIngredients, prepareSearchTerms } = require("../public/ingredientMatcher");
+const { normalize, variantsFor, matchesIngredientName, matchRecipeIngredients, prepareSearchTerms, isNearMatch } = require("../public/ingredientMatcher");
 const DATA_BASE = "https://fifi.cooking/data";
 const CACHE_TTL = 6 * 60 * 60 * 1000;
 const MAX_CANDIDATES = 80;
@@ -173,7 +173,7 @@ router.post("/search", async (req, res) => {
       .sort((a, b) => b.matchedCount - a.matchedCount || b.percentage - a.percentage || a.nameAr.localeCompare(b.nameAr));
     const filtered = filterRecipes(mappedRecipes, hasArabicName);
     const strongMatches = filtered.recipes.filter(recipe => recipe.matchedCount === recipe.requiredCount);
-    const nearMatches = filtered.recipes.filter(recipe => recipe.matchedCount > 0 && recipe.matchedCount < recipe.requiredCount);
+    const nearMatches = filtered.recipes.filter(recipe => isNearMatch(recipe));
 
     return res.json({ source: "fifi", total: strongMatches.length, strongMatches, nearMatches,
       recipes: [...strongMatches, ...nearMatches],
